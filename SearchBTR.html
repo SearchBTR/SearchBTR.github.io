@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f8" id="themeColor">
+<title>SearchBTR</title>
+<style>
+  :root { color-scheme: light; --ink:#20232a; --muted:#727985; --line:#e3e6e9; --accent:#315fca; --paper:#fff; --wash:#f6f7f8; }
+  :root[data-theme="dark"] { color-scheme:dark; --ink:#eef0f4; --muted:#a5abb5; --line:#343943; --accent:#8baaff; --paper:#20242b; --wash:#171a20; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; min-height:100dvh; background:var(--wash); color:var(--ink); font:16px/1.5 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; padding:26px 30px 36px; }
+  main { width:min(100%,760px); margin:0 auto; }
+  .brand { display:flex; align-items:center; gap:11px; margin:0 0 52px; font-size:14px; font-weight:650; letter-spacing:.01em; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:66px; }
+  .topbar .brand { margin:0; }
+  .top-actions { display:flex; gap:8px; }
+  .nav-link { color:var(--muted); text-decoration:none; font-size:13px; align-self:center; margin-right:7px; }
+  .nav-link:hover { color:var(--accent); }
+  .quiet-button { border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:9px; padding:8px 11px; font:600 13px ui-sans-serif,system-ui,sans-serif; cursor:pointer; }
+  .quiet-button:hover { border-color:#aab1bb; }
+  .mark { width:30px;height:30px;border-radius:10px;background:#e8edfb;display:grid;place-items:center;color:var(--accent); }
+  .search-area { min-height:calc(100vh - 155px); min-height:calc(100dvh - 155px); display:flex; flex-direction:column; justify-content:center; align-items:center; padding:0 0 28px; }
+  .hero { max-width:620px; width:100%; margin:0 auto 20px; text-align:center; }
+  .eyebrow { display:inline-block; color:var(--accent); text-transform:uppercase; letter-spacing:.11em; font-size:11px; font-weight:750; margin-bottom:12px; }
+  h1 { margin:0; font-size:clamp(32px,5vw,42px); line-height:1.08; letter-spacing:-.045em; font-weight:650; }
+  .intro { display:none; }
+  .panel { max-width:620px; width:100%; margin:0 auto; background:transparent; border:0; border-radius:0; padding:0; box-shadow:none; }
+  .panel-heading { font-size:15px; font-weight:650; margin:0 0 16px; }
+  label { display:block; font-size:12px; font-weight:700; color:#5e6570; margin:0 0 8px; letter-spacing:.04em; text-transform:uppercase; }
+  .query-wrap { position:relative; width:100%; max-width:620px; margin:0 auto; }
+  input { width:100%; border:1px solid var(--line); border-radius:11px; padding:14px 52px 14px 15px; font:inherit; outline:none; color:var(--ink); background:var(--paper); }
+  input:focus, select:focus { border-color:#8aa6ed; box-shadow:0 0 0 3px #315fca1c; }
+  .submit-icon { position:absolute; right:7px; top:50%; transform:translateY(-50%); width:38px; height:38px; border:0; border-radius:9px; display:grid; place-items:center; color:var(--muted); background:transparent; cursor:pointer; }
+  .submit-icon:hover { color:var(--accent); background:var(--wash); }
+  .submit-icon:focus-visible { outline:3px solid #9bb4f2; outline-offset:1px; }
+  .classify { min-height:27px; display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; margin:10px 1px 19px; }
+  .pill { border-radius:99px; padding:2px 9px; background:#eef2fc; color:#315fca; font-weight:650; font-size:12px; }
+  .route-choice { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 1px 16px; }
+  .route-label { color:var(--muted); font-size:13px; }
+  .segmented { display:inline-flex; padding:3px; gap:2px; border:1px solid var(--line); border-radius:10px; background:var(--wash); }
+  .segment { border:0; border-radius:7px; background:transparent; padding:6px 11px; color:var(--muted); font:600 13px ui-sans-serif,system-ui,sans-serif; cursor:pointer; }
+  .segment[aria-pressed="true"] { background:var(--paper); color:var(--ink); box-shadow:0 1px 3px #0002; }
+  .controls { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  select { width:100%; appearance:none; border:1px solid var(--line); background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23727985' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 14px center; padding:11px 34px 11px 12px; border-radius:10px; font:inherit; color:var(--ink); outline:none; }
+  .settings { margin-top:18px; border:1px solid var(--line); border-radius:12px; padding:15px; background:var(--wash); }
+  .settings[hidden] { display:none; }
+  .settings-title { font-size:13px; color:var(--muted); margin:0 0 12px; }
+  .theme-setting { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--muted); font-size:13px; }
+  .hint { text-align:center; color:#9298a1; font-size:12px; margin:18px 0 0; }
+  .feature-grid { max-width:760px; margin:20px auto 0; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .feature { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .feature-icon { display:grid; place-items:center; width:29px; height:29px; background:#eef2fc; color:var(--accent); border-radius:9px; font-size:15px; font-weight:700; margin-bottom:12px; }
+  .feature h2 { font-size:14px; margin:0 0 5px; letter-spacing:-.01em; }
+  .feature p { color:var(--muted); font-size:12px; line-height:1.55; margin:0; }
+  .setup { position:fixed; left:20px; bottom:16px; z-index:10; }
+  .setup details { position:relative; width:max-content; max-width:calc(100vw - 40px); border:1px solid var(--line); border-radius:10px; background:var(--paper); padding:0 11px; }
+  .setup summary { cursor:pointer; padding:8px 0; font-weight:600; font-size:12px; color:var(--muted); }
+  .setup-body { position:absolute; left:-1px; bottom:calc(100% + 8px); width:min(410px,calc(100vw - 40px)); padding:14px; color:var(--muted); font-size:13px; background:var(--paper); border:1px solid var(--line); border-radius:12px; box-shadow:0 10px 28px #10131a20; }
+  .template { display:flex; gap:8px; margin:10px 0; }
+  .template code { min-width:0; flex:1; overflow-wrap:anywhere; background:var(--wash); border:1px solid var(--line); border-radius:8px; padding:9px; color:var(--ink); }
+  .setup-note { margin:8px 0 0; font-size:12px; }
+  .docs-inline { color:var(--accent); font-weight:650; text-decoration:none; }
+  .docs-inline:hover { text-decoration:underline; }
+  @media(max-width:680px) { body { padding:20px 16px 30px; } .topbar { margin-bottom:34px; } .search-area { min-height:calc(100vh - 110px); min-height:calc(100dvh - 110px); } }
+  @media(max-width:520px) { .controls { grid-template-columns:1fr; gap:10px; } .quiet-button { padding:7px 9px; } .nav-link { display:none; } .hero { margin-bottom:16px; } .setup { left:12px; bottom:10px; } .setup summary { font-size:11px; padding:6px 0; } .setup-body { width:calc(100vw - 24px); } .search-area { padding-bottom:68px; } }
+  @media(max-height:600px) { .topbar { margin-bottom:20px; } .search-area { min-height:calc(100vh - 100px); min-height:calc(100dvh - 100px); padding-bottom:56px; } .hero { margin-bottom:10px; } h1 { font-size:30px; } .classify { margin-bottom:10px; } .setup summary { padding:5px 0; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar"><div class="brand"><span class="mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span> SearchBTR</div><div class="top-actions"><a class="nav-link" href="SearchBTR-docs.html">How it works</a><button class="quiet-button" id="settingsToggle" type="button" aria-expanded="false" aria-controls="settings">Settings</button></div></div>
+  <div class="search-area">
+  <section class="hero"><h1>What are you looking for?</h1></section>
+  <section class="panel" aria-label="Query routing">
+    <label for="query">Your query</label>
+    <div class="query-wrap">
+      <input id="query" type="text" placeholder="Try “how do solar panels work?”" autocomplete="off" autofocus>
+      <button class="submit-icon" id="go" type="button" aria-label="Submit query" title="Submit query"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="classify" aria-live="polite"><span class="pill" id="kind">Ready</span><span id="explanation">Type a query and I’ll suggest a destination.</span></div>
+    <div class="route-choice"><span class="route-label">Send this to</span><div class="segmented" role="group" aria-label="Choose Search or AI"><button class="segment" id="routeSearch" type="button" data-route="search" aria-pressed="true">Search</button><button class="segment" id="routeAi" type="button" data-route="question" aria-pressed="false">AI</button></div></div>
+    <section class="settings" id="settings" aria-label="Destination settings" hidden>
+      <p class="settings-title">Choose where searches and questions open.</p>
+      <div class="controls">
+      <div><label for="searchEngine">Search engine</label><select id="searchEngine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option><option value="brave">Brave Search</option></select></div>
+      <div><label for="assistant">LLM</label><select id="assistant"><option value="chatgpt">ChatGPT</option><option value="claude">Claude</option><option value="perplexity">Perplexity</option><option value="gemini">Gemini (Google AI Mode)</option></select></div>
+      </div>
+      <div class="theme-setting"><span>Appearance</span><button class="quiet-button" id="themeToggle" type="button" aria-label="Switch theme">Dark mode</button></div>
+    </div>
+    <p class="hint">Press Enter or click the search icon · Add +ai or +search to force a route</p>
+  </section>
+  </div>
+  <section class="setup" id="browser-setup"><details><summary>Add as a browser search engine</summary><div class="setup-body">Add SearchBTR as a custom search engine with this URL:<div class="template"><code id="engineTemplate"></code><button class="quiet-button" id="copyTemplate" type="button">Copy</button></div><p class="setup-note" id="setupNote">This page needs to be hosted at a web address for browser search shortcuts to launch it.</p><p class="setup-note">Need help with the setup? <a class="docs-inline" href="SearchBTR-docs.html#browser">Read the browser setup guide</a>.</p></div></details></section>
+</main>
+<script>
+(() => {
+  const input = document.querySelector('#query');
+  const kind = document.querySelector('#kind');
+  const explanation = document.querySelector('#explanation');
+  const button = document.querySelector('#go');
+  const searchEngine = document.querySelector('#searchEngine');
+  const assistant = document.querySelector('#assistant');
+  const settings = document.querySelector('#settings');
+  const themeToggle = document.querySelector('#themeToggle');
+  const themeColor = document.querySelector('#themeColor');
+  const routeButtons = [...document.querySelectorAll('.segment')];
+  let routeOverride = 'auto';
+  const questionStarts = /^(who|what|when|where|why|how|which|whose|whom|can|could|would|should|is|are|was|were|do|does|did|will|has|have|had|may|might)\b/i;
+  const complexIntent = /\b(compare|contrast|difference between|pros and cons|which is better|should i|what do you think|recommend|suggest|choose|calculate|compute|estimate|simulate|generate|model|optimize|convert|translate|format|work out|write|draft|compose|create|brainstorm|plan|design|build|implement|code|program|analy[sz]e|summari[sz]e|evaluate|debug|solve|prove|predict|interpret|investigate|research|find out|answer|explain|describe|elaborate|walk me through|break down|show me how|list out|list (?:all|the|some|me|these|those|\d+)|make (?:me )?a list|give (?:me )?a list|enumerate|outline|rank|sort|categorize|classify|critique|review|edit|rewrite|proofread|step[- ]by[- ]step|in detail|for my|tailor(?:ed)? to|help me|teach me|provide(?: me)? with|give me (?:a plan|feedback|ideas|an explanation|examples|options|steps|instructions|a summary|the answer))\b/i;
+  function makeSearchQuery(question) {
+    const rules = [
+      [/^how\s+(?:is|was)\s+(.+?)\s+derived$/i, '$1 derivation'],
+      [/^how\s+(?:is|are|was|were)\s+(.+?)\s+(?:calculated|computed)$/i, '$1 calculation'],
+      [/^how\s+(?:is|are|was|were)\s+(.+?)\s+measured$/i, '$1 measurement'],
+      [/^how\s+(?:is|are|was|were)\s+(.+?)\s+defined$/i, '$1 definition'],
+      [/^how\s+(?:is|are|was|were)\s+(.+?)\s+(?:made|produced|manufactured)$/i, '$1 production'],
+      [/^how\s+(?:does|do|did)\s+(.+?)\s+work$/i, '$1 how it works'],
+      [/^how\s+(?:does|do)\s+(.+?)\s+affect\s+(.+)$/i, '$1 effect on $2'],
+      [/^what\s+causes\s+(.+)$/i, '$1 causes'],
+      [/^what\s+does\s+(.+?)\s+mean$/i, '$1 meaning'],
+      [/^what\s+is\s+the\s+(capital|population|currency|language|area|meaning|definition|history|purpose|formula|cost|distance|speed|mass|density|temperature|height|age)\s+of\s+(.+)$/i, '$1 of $2'],
+      [/^what\s+are\s+the\s+(symptoms|causes|effects|uses|benefits|risks|ingredients|features|requirements|steps)\s+of\s+(.+)$/i, '$1 of $2'],
+      [/^what\s+is\s+(.+?)\s+used\s+for$/i, '$1 uses'],
+      [/^what\s+(?:is|are)\s+(.+)$/i, '$1'],
+      [/^who\s+(?:is|was)\s+(.+)$/i, '$1'],
+      [/^who\s+invented\s+(.+)$/i, '$1 inventor'],
+      [/^who\s+discovered\s+(.+)$/i, '$1 discovery'],
+      [/^when\s+(?:was|were|did)\s+(.+)$/i, '$1 date'],
+      [/^how\s+far\s+is\s+(.+?)\s+from\s+(.+)$/i, 'distance from $1 to $2'],
+      [/^how\s+long\s+does\s+(.+?)\s+take$/i, '$1 duration'],
+      [/^how\s+old\s+is\s+(.+)$/i, '$1 age'],
+      [/^where\s+is\s+(.+?)\s+located$/i, '$1 location'],
+      [/^where\s+(?:is|are|was|were)\s+(.+)$/i, '$1 location'],
+      [/^where\s+can\s+i\s+find\s+(.+)$/i, '$1'],
+      [/^where\s+can\s+i\s+(?:buy|purchase)\s+(.+)$/i, '$1 buy'],
+      [/^how\s+many\s+(.+?)\s+are\s+there$/i, 'number of $1'],
+      [/^how\s+much\s+does\s+(.+?)\s+cost$/i, '$1 cost'],
+      [/^how\s+much\s+(.+?)\s+does\s+(?:it|that|this)\s+cost$/i, '$1 cost'],
+      [/^how\s+much\s+(.+)$/i, 'amount of $1'],
+      [/^why\s+does\s+(.+?)\s+happen$/i, '$1 causes'],
+      [/^why\s+is\s+(.+?)\s+important$/i, '$1 importance']
+    ];
+    for (const [pattern, replacement] of rules) {
+      if (pattern.test(question)) return question.replace(pattern, replacement).replace(/[?!.]+$/, '').trim();
+    }
+    return question;
+  }
+  function route(text) {
+    const raw = text.trim();
+    const directive = raw.match(/(?:^|\s)\+(ai|search)\s*$/i);
+    const cleaned = directive ? raw.slice(0, directive.index).trim() : raw;
+    const exactPhrase = cleaned.match(/^"([\s\S]*)"$/);
+    if (exactPhrase) {
+      const phrase = exactPhrase[1];
+      return { type: directive ? (directive[1].toLowerCase() === 'ai' ? 'question' : 'search') : 'search', query: `"${phrase}"`, original: phrase, simplified: false, forced: Boolean(directive), exact: true };
+    }
+    const original = cleaned.replace(/\?+\s*$/, '');
+    if (!original) return null;
+    if (directive) return { type: directive[1].toLowerCase() === 'ai' ? 'question' : 'search', query: original, original, simplified: false, forced: true };
+    const isQuestion = questionStarts.test(original) || /\?\s*$/.test(text.trim());
+    if (isQuestion && !complexIntent.test(original) && original.split(/\s+/).length <= 18) {
+      const query = makeSearchQuery(original);
+      return { type: 'search', query: query.replace(/[?!.]+$/, '').trim(), original, simplified: query !== original };
+    }
+    if (complexIntent.test(original)) return { type: 'question', query: original, original };
+    return { type: 'search', query: original, original };
+  }
+  function activeType(result) { return routeOverride === 'auto' ? result.type : routeOverride; }
+  function searchQueryFor(result) {
+    if (result.exact) return result.query;
+    return makeSearchQuery(result.original).replace(/[?!.]+$/, '').trim();
+  }
+  function syncRouteChoice(type) {
+    routeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.route === type)));
+  }
+  function update() {
+    const result = route(input.value);
+    if (!result) { syncRouteChoice('search'); kind.textContent = 'Ready'; explanation.textContent = 'Type a query and I’ll suggest a destination.'; button.setAttribute('aria-label', 'Submit query'); button.title = 'Submit query'; return; }
+    const type = activeType(result);
+    syncRouteChoice(type);
+    kind.textContent = routeOverride !== 'auto' ? `Manual: ${type === 'question' ? 'AI' : 'search'}` : result.forced ? `Forced ${type === 'question' ? 'AI' : 'search'}` : `Auto: ${type === 'question' ? 'AI' : 'search'}`;
+    const manualRoute = routeOverride !== 'auto' && type !== result.type;
+    explanation.textContent = type === 'question' ? manualRoute ? `Manual choice overrides the automatic Search route.` : result.forced ? 'The +ai suffix sent this to an AI assistant.' : 'This will go to an AI assistant.' : result.exact ? `Exact phrase search: ${result.query}` : manualRoute ? `Manual Search query: “${searchQueryFor(result)}”` : result.forced ? `The +search suffix sent this to web search${searchQueryFor(result) !== result.original ? `: “${searchQueryFor(result)}”` : '.'}` : searchQueryFor(result) !== result.original ? `Search query: “${searchQueryFor(result)}”` : 'This will go to web search.';
+    const select = document.querySelector(type === 'question' ? '#assistant' : '#searchEngine');
+    button.setAttribute('aria-label', `Open ${select.options[select.selectedIndex].text}`);
+    button.title = `Open ${select.options[select.selectedIndex].text}`;
+  }
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    themeToggle.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+    themeToggle.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
+    themeColor.content = theme === 'dark' ? '#171a20' : '#f6f7f8';
+  }
+  function destination(sameTab = false) {
+    const text = input.value.trim();
+    if (!text) { input.focus(); return; }
+    const result = route(text);
+    const type = activeType(result);
+    const providers = type === 'question'
+      ? { chatgpt: q => `https://chatgpt.com/?q=${q}`, claude: q => `https://claude.ai/new?q=${q}`, perplexity: q => `https://www.perplexity.ai/search?q=${q}`, gemini: q => `https://www.google.com/search?udm=50&q=${q}` }
+      : { google: q => `https://www.google.com/search?q=${q}`, bing: q => `https://www.bing.com/search?q=${q}`, duckduckgo: q => `https://duckduckgo.com/?q=${q}`, brave: q => `https://search.brave.com/search?q=${q}` };
+    const selector = document.querySelector(type === 'question' ? '#assistant' : '#searchEngine');
+    const query = type === 'question' ? result.original : searchQueryFor(result);
+    const googleSuffix = type === 'search' && selector.value === 'google' && !result.exact ? ' -ai' : '';
+    const url = providers[selector.value](encodeURIComponent(query + googleSuffix));
+    if (sameTab) window.location.assign(url);
+    else window.open(url, '_blank', 'noopener,noreferrer');
+  }
+  input.addEventListener('input', () => { routeOverride = 'auto'; update(); });
+  searchEngine.addEventListener('change', () => { localStorage.setItem('searchbtr-search-engine', searchEngine.value); update(); });
+  assistant.addEventListener('change', () => { localStorage.setItem('searchbtr-assistant', assistant.value); update(); });
+  button.addEventListener('click', destination);
+  routeButtons.forEach(routeButton => routeButton.addEventListener('click', () => { routeOverride = routeButton.dataset.route; update(); }));
+  input.addEventListener('keydown', event => { if (event.key === 'Enter') destination(); });
+  document.querySelector('#settingsToggle').addEventListener('click', event => {
+    const isOpen = !settings.hidden;
+    settings.hidden = isOpen;
+    event.currentTarget.setAttribute('aria-expanded', String(!isOpen));
+  });
+  themeToggle.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('searchbtr-theme', next);
+    applyTheme(next);
+  });
+  const savedTheme = localStorage.getItem('searchbtr-theme');
+  applyTheme(savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  const savedSearchEngine = localStorage.getItem('searchbtr-search-engine');
+  const savedAssistant = localStorage.getItem('searchbtr-assistant');
+  if (savedSearchEngine && [...searchEngine.options].some(option => option.value === savedSearchEngine)) searchEngine.value = savedSearchEngine;
+  if (savedAssistant && [...assistant.options].some(option => option.value === savedAssistant)) assistant.value = savedAssistant;
+  const pageUrl = location.protocol === 'http:' || location.protocol === 'https:' ? `${location.origin}${location.pathname}` : 'https://YOUR-HOSTED-PAGE/SearchBTR.html';
+  document.querySelector('#engineTemplate').textContent = `${pageUrl}?q=%s`;
+  document.querySelector('#copyTemplate').addEventListener('click', async event => {
+    const value = `${pageUrl}?q=%s`;
+    try {
+      await navigator.clipboard.writeText(value);
+      event.currentTarget.textContent = 'Copied';
+      setTimeout(() => { event.currentTarget.textContent = 'Copy'; }, 1400);
+    } catch {
+      event.currentTarget.textContent = 'Select and copy';
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('#engineTemplate'));
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  });
+  const incomingQuery = new URLSearchParams(location.search).get('q');
+  if (incomingQuery) { input.value = incomingQuery; update(); destination(true); }
+})();
+</script>
+</body>
+</html>
